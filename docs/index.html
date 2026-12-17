@@ -3,80 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CSI-Image · UAV Beam Selection Demo</title>
-<meta name="description" content="Interactive UAV beam-selection mechanism for mmWave communication: camera sensing, position features, and beam alignment.">
-<link rel="stylesheet" href="style.css">
-<script src="beam_scene.js" defer></script>
-<script src="demo.js" defer></script>
+<meta name="color-scheme" content="dark">
+<title>CSI-Image | UAV Beam Lab</title>
+<meta name="description" content="Interactive UAV flight and beam-selection demonstration for multimodal mmWave communication.">
+<link rel="stylesheet" href="style.css?v=2">
+<script src="beam_scene.js?v=2" defer></script>
+<script src="demo.js?v=2" defer></script>
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="./"><span class="mark">⌁</span><span>CSI-Image<span class="brand-sub">UAV BEAM SELECTION</span></span></a>
-  <a class="repo" href="https://github.com/shovo896/csi-image-beam-prediction">View source ↗</a>
+  <a class="brand" href="./"><span class="mark" aria-hidden="true">◈</span><span>CSI<span class="brand-accent">–</span>Image <small>UAV Beam Lab</small></span></a>
+  <nav><a href="#controls">Flight controls</a><a href="#inputs">Model inputs</a><a class="repo" href="https://github.com/shovo896/csi-image-beam-prediction">GitHub ↗</a></nav>
 </header>
 <main>
   <section class="intro">
-    <div><p class="eyebrow">MULTIMODAL UAV COMMUNICATIONS</p><h1>From UAV sensing to beam selection</h1><p class="subtitle">See how a ground base station directs a narrow communication beam toward a moving UAV using camera and position information.</p></div>
-    <span class="status"><i></i> Interactive mechanism</span>
+    <div><h1>Adaptive beam selection <span>in motion.</span></h1><p>Explore how visual sensing and planar UAV position support mmWave beam selection.</p></div>
+    <span class="status"><i></i><span id="flight-status">Position hold</span></span>
   </section>
-  <p class="notice"><strong>Illustration only:</strong> the live scene highlights the nearest direction in a schematic 32-beam codebook. It does not execute the trained predictor or represent the measured antenna codebook.</p>
-  <div class="workbench">
-    <section class="panel scene-panel">
-      <div class="section-head"><div><h2>UAV–base station beam alignment</h2><p class="panel-sub">Planar view · schematic mmWave link</p></div><button type="button" id="play" class="play" aria-pressed="false">▶ Simulate flight</button></div>
-      <div class="scene-wrap">
-        <canvas id="beam-scene" width="960" height="490" role="img" aria-label="Interactive planar representation of a ground base station, UAV, 32 candidate beam directions, and the currently selected illustrative beam."></canvas>
-        <div class="scene-legend"><span><i class="legend-selected"></i>Selected beam</span><span><i class="legend-candidates"></i>Candidate directions</span><span><i class="legend-link"></i>BS–UAV line of sight</span></div>
+  <section class="workspace" aria-label="Interactive UAV flight">
+    <div class="commandbar">
+      <div class="mode"><span class="mode-label">SCENE</span><strong>Urban flight plaza</strong></div>
+      <div class="mode"><span class="mode-label">CODEBOOK</span><strong>32 azimuth directions</strong></div>
+      <div class="toolbar">
+        <label class="view-select">View <select id="view-mode"><option value="perspective">Perspective</option><option value="top">Top-down</option></select></label>
+        <label class="check"><input id="candidates" type="checkbox" checked> Candidates</label>
+        <button id="reset" type="button">Reset</button>
+        <button type="button" id="play" class="play" aria-pressed="false">▶ Simulate flight</button>
       </div>
-      <div class="metrics scene-metrics">
-        <div><span>Illustrative beam</span><strong id="beam-index">—</strong><small>zero-based index</small></div>
-        <div><span>UAV bearing</span><strong id="bearing">—</strong><small>from +x direction</small></div>
-        <div><span>Horizontal range</span><strong id="range">—</strong><small>coordinate units</small></div>
+    </div>
+    <div class="views">
+      <section class="viewport external">
+        <header class="view-head"><h2><i class="view-dot"></i>External view</h2><span>Beam alignment · 3D</span></header>
+        <div class="frame">
+          <canvas id="beam-scene" width="960" height="620" role="img" aria-label="Simulated urban UAV flight showing base station, 32 schematic azimuth directions, selected beam and UAV."></canvas>
+          <div class="legend"><span><i class="selected"></i>Selected direction</span><span><i class="los"></i>Line of sight</span></div>
+        </div>
+        <div class="view-foot"><span>Virtual urban environment</span><span>Fixed visual altitude · x–y features</span></div>
+      </section>
+      <section class="viewport sensing">
+        <header class="view-head"><h2><i class="view-dot rgb"></i>Ground-station camera</h2><span>RGB</span></header>
+        <div class="frame">
+          <canvas id="image" width="960" height="620" role="img" aria-label="Illustrative virtual tracking camera view of the moving drone in the urban scene."></canvas>
+        </div>
+        <div class="view-foot"><span id="image-caption">Simulated tracking view</span><div class="image-actions"><button id="restore-camera" type="button" hidden>Restore scene</button><label class="upload">Load local image <input type="file" id="upload" accept="image/png,image/jpeg,image/webp"></label></div></div>
+      </section>
+    </div>
+    <div class="telemetry" aria-label="Live geometric beam telemetry">
+      <div><span>Selected beam</span><strong class="beam-value">B<span id="beam-index">—</span></strong><small>Geometric illustration</small></div>
+      <div><span>Azimuth</span><strong id="bearing">—</strong><small>Measured from +x</small></div>
+      <div><span>Planar range</span><strong id="range">—</strong><small>Coordinate units</small></div>
+      <div><span>Displacement / sample</span><strong id="displacement">0.000</strong><small>Not velocity</small></div>
+      <div><span>Heading</span><strong><span id="heading">0.000</span><small class="inline-unit"> rad</small></strong><small>From prior sample</small></div>
+    </div>
+    <div class="control-area" id="controls">
+      <div class="joystick-wrap">
+        <h2>Move UAV</h2>
+        <div class="dpad" aria-label="Flight movement">
+          <button data-dy=".15" aria-label="Move positive y">↑</button>
+          <button data-dx="-.15" aria-label="Move negative x">←</button>
+          <span class="dpad-center">XY</span>
+          <button data-dx=".15" aria-label="Move positive x">→</button>
+          <button data-dy="-.15" aria-label="Move negative y">↓</button>
+        </div>
+        <small>Arrow keys or WASD</small>
       </div>
-      <p class="caption">As the UAV moves, adjacent codebook directions become more suitable for its line-of-sight bearing. The trained research pipeline instead ranks candidates using multimodal features.</p>
-    </section>
-    <section class="panel controls">
-      <h2>Move the UAV</h2>
-      <div class="slider-group">
+      <section class="coordinates">
+        <h2>Planar coordinates</h2>
         <label for="x">Horizontal x <output id="x-val"></output></label><input id="x" type="range" min="-2" max="2" value="1.4" step=".05">
         <label for="y">Horizontal y <output id="y-val"></output></label><input id="y" type="range" min="-2" max="2" value="1.0" step=".05">
-      </div>
-      <label class="toggle"><input id="history" type="checkbox"> Include previous sample</label>
-      <div id="history-controls" hidden>
-        <label for="prev-x">Previous x <output id="prev-x-val"></output></label><input id="prev-x" type="range" min="-2" max="2" value="1.0" step=".05">
-        <label for="prev-y">Previous y <output id="prev-y-val"></output></label><input id="prev-y" type="range" min="-2" max="2" value=".8" step=".05">
-        <p class="micro">Displacement: <strong id="displacement">0.000</strong> · Heading: <strong id="heading">0.000</strong> rad</p>
-      </div>
-      <button id="reset" type="button">Reset inputs</button>
-      <div class="control-divider"></div>
-      <h2>Camera sensing</h2>
-      <div class="image-box">
-        <canvas id="image" width="256" height="256" aria-label="RGB input preview"></canvas>
-        <div class="image-caption" id="image-caption">Artificial RGB sample</div>
-      </div>
-      <label class="upload">Choose camera image<input type="file" id="upload" accept="image/png,image/jpeg,image/webp"></label>
-      <p class="caption">Local image preview only. A trained image encoder would extract visual features for the beam classifier.</p>
-    </section>
-  </div>
-  <section class="panel mechanism">
-    <div class="section-head"><h2>How the proposed method works</h2><a href="https://github.com/shovo896/csi-image-beam-prediction#interactive-model-demo">Run model code locally ↗</a></div>
-    <div class="workflow">
-      <article><div class="step-icon blue">1</div><div><h3>Observe the UAV</h3><p>RGB camera frames and horizontal UAV position provide complementary visual and spatial context.</p></div></article>
-      <span class="flow-arrow" aria-hidden="true">→</span>
-      <article><div class="step-icon teal">2</div><div><h3>Construct inputs</h3><p>Compute synthetic position-derived proxies and geometric features, then combine them with visual information.</p></div></article>
-      <span class="flow-arrow" aria-hidden="true">→</span>
-      <article><div class="step-icon gold">3</div><div><h3>Recommend a beam</h3><p>The trained neural network scores the 32 candidate classes. The highest-ranked beams support communication with the moving UAV.</p></div></article>
+      </section>
+      <section class="coordinates history">
+        <h2>Temporal context</h2>
+        <label class="check"><input id="history" type="checkbox"> Include previous sample</label>
+        <div id="history-controls" hidden>
+          <label for="prev-x">Previous x <output id="prev-x-val"></output></label><input id="prev-x" type="range" min="-2" max="2" value="1.0" step=".05">
+          <label for="prev-y">Previous y <output id="prev-y-val"></output></label><input id="prev-y" type="range" min="-2" max="2" value=".8" step=".05">
+        </div>
+        <p class="muted">Flight simulation records the prior position automatically.</p>
+      </section>
     </div>
   </section>
-  <section class="panel live">
-    <div class="section-head"><div><h2>Inspect the position-derived model inputs</h2><p class="panel-sub">Real feature formulas; artificial calibration reference</p></div><span class="live-tag">Updates as you move</span></div>
-    <div class="feature-heading">
-      <div role="tablist" aria-label="Feature group"><button id="radio-tab" role="tab" aria-selected="true" aria-controls="features" class="active">Synthetic <span>11</span></button><button id="geo-tab" role="tab" aria-selected="false" aria-controls="features">Geometry <span>15</span></button></div>
-      <span id="scale-label">Min-max scaled · [0, 1]</span>
-    </div>
+  <aside class="notice"><strong>Demonstration scope.</strong> The environment and RGB frame are synthetic visualizations. The highlighted direction uses a uniform geometric 32-beam schematic, not trained neural inference or a measured antenna codebook. Visual altitude is not an input to the model.</aside>
+  <section class="inputs" id="inputs">
+    <div class="section-head"><div><h2>Live position-derived inputs</h2><p>Implemented feature formulas · deterministic artificial calibration</p></div><a href="https://github.com/shovo896/csi-image-beam-prediction#interactive-model-demo">Run model locally ↗</a></div>
+    <div class="feature-heading"><div role="tablist" aria-label="Feature group"><button id="radio-tab" role="tab" aria-selected="true" aria-controls="features" class="active">Synthetic (11)</button><button id="geo-tab" role="tab" aria-selected="false" aria-controls="features">Geometry (15)</button></div><span id="scale-label">Min-max scaled · [0, 1]</span></div>
     <div id="features" role="tabpanel" aria-labelledby="radio-tab"></div>
-    <p class="caption">Calibration uses 20 deterministic artificial samples. No measured CSI, ground-truth labels, or trained checkpoints are included.</p>
+    <p class="muted">The browser computes features, not CSI measurements or learned beam scores. A local image is previewed only; it does not change the geometric beam selection.</p>
   </section>
-  <footer>CSI-Image · Md Ahadul Haque Suvo <span>Code-only research demonstration</span></footer>
+  <footer><span>CSI-Image · Research code demonstration</span><a href="https://github.com/shovo896/csi-image-beam-prediction">Source repository ↗</a></footer>
 </main>
 </body>
 </html>

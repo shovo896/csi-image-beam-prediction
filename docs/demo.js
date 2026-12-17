@@ -45,12 +45,14 @@ window.CSIImageFeatures={compute}; // public pure calculation for tests and exam
 const $=id=>document.getElementById(id);
 let group="synthetic";
 let trail=[], flightTimer=null, orbitAngle=0;
+let imageMode="simulated", imageRevision=0;
 function render(){
     const x=+$("x").value, y=+$("y").value, previous=$("history").checked?[+$("prev-x").value,+$("prev-y").value]:null;
     for(const id of ["x","y","prev-x","prev-y"]) $(id+"-val").textContent=(+$(id).value).toFixed(2);
     $("history-controls").hidden=!previous;
     const r=compute(x,y,previous);
-    const beam=window.CSIImageBeamScene.draw($("beam-scene"),x,y,previous,trail);
+    const beam=window.CSIImageBeamScene.draw($("beam-scene"),x,y,previous,trail,$("view-mode").value,$("candidates").checked);
+    if(imageMode==="simulated")window.CSIImageBeamScene.drawCamera($("image"),x,y,previous);
     $("beam-index").textContent=beam.index===null?"—":String(beam.index).padStart(2,"0");
     $("bearing").textContent=beam.bearing===null?"—":(beam.bearing*180/Math.PI).toFixed(1)+"°";
     $("range").textContent=r.raw.r.toFixed(3);
@@ -82,16 +84,12 @@ function select(which){
     render();
 }
 const canvas=$("image"),ctx=canvas.getContext("2d");
-function drawSample(){
-    const n=256, pixels=ctx.createImageData(n,n);
-    for(let yi=0;yi<n;yi++)for(let xi=0;xi<n;xi++){
-        const x=xi/(n-1),y=yi/(n-1),check=(Math.floor(x*8)+Math.floor(y*8))%2;
-        const idx=(yi*n+xi)*4;
-        pixels.data.set([35+160*x,60+130*(1-y),95+80*check,255],idx);
-    }
-    ctx.putImageData(pixels,0,0);$("image-caption").textContent="Artificial RGB sample";
+function restoreCamera(){
+    imageRevision++;imageMode="simulated";$("upload").value="";
+    $("image-caption").textContent="Simulated tracking view";
+    $("restore-camera").hidden=true;render();
 }
-let imageRevision=0;
+$("restore-camera").addEventListener("click",restoreCamera);
 $("upload").addEventListener("change",()=>{
     const ticket=++imageRevision;
     const file=$("upload").files[0];if(!file)return;
@@ -99,21 +97,22 @@ $("upload").addEventListener("change",()=>{
     const url=URL.createObjectURL(file),image=new Image();
     image.onload=()=>{
         if(ticket!==imageRevision){URL.revokeObjectURL(url);return;}
-        const scale=Math.min(256/image.width,256/image.height),w=image.width*scale,h=image.height*scale;
-        ctx.fillStyle="#10263b";ctx.fillRect(0,0,256,256);ctx.drawImage(image,(256-w)/2,(256-h)/2,w,h);
+        imageMode="local";$("restore-camera").hidden=false;
+        const scale=Math.min(canvas.width/image.width,canvas.height/image.height),w=image.width*scale,h=image.height*scale;
+        ctx.fillStyle="#15242b";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
         $("image-caption").textContent="Local image preview · not uploaded";URL.revokeObjectURL(url);
     };
     image.onerror=()=>{if(ticket===imageRevision)$("image-caption").textContent="Unable to read image";URL.revokeObjectURL(url);};image.src=url;
 });
 function stopFlight(){
     if(flightTimer!==null)clearInterval(flightTimer);
-    flightTimer=null;$("play").setAttribute("aria-pressed","false");$("play").textContent="▶ Simulate flight";
+    flightTimer=null;$("flight-status").textContent="Position hold";$("play").setAttribute("aria-pressed","false");$("play").textContent="▶ Simulate flight";
 }
 function toggleFlight(){
     if(flightTimer!==null){stopFlight();return;}
     orbitAngle=Math.atan2(+$("y").value,+$("x").value);
     trail=[[+$("x").value,+$("y").value]];
-    $("play").setAttribute("aria-pressed","true");$("play").textContent="⏸ Pause flight";
+    $("flight-status").textContent="Flight in progress";$("play").setAttribute("aria-pressed","true");$("play").textContent="⏸ Pause flight";
     flightTimer=setInterval(()=>{
         orbitAngle+=.044;
         const x=(1.65*Math.cos(orbitAngle)).toFixed(2), y=(1.45*Math.sin(orbitAngle)).toFixed(2);
@@ -133,6 +132,24 @@ $("geo-tab").addEventListener("click",()=>select("geometry"));
 $("reset").addEventListener("click",()=>{
     stopFlight();trail=[];
     for(const [id,val] of [["x",1.4],["y",1.0],["prev-x",1.0],["prev-y",.8]])$(id).value=val;
-    $("history").checked=false;$("upload").value="";imageRevision++;drawSample();select("synthetic");
+    $("history").checked=false;$("view-mode").value="perspective";$("candidates").checked=true;restoreCamera();select("synthetic");
 });
-drawSample();render();
+function move(dx,dy){
+    stopFlight();
+    const x=+$("x").value,y=+$("y").value;
+    $("prev-x").value=x;$("prev-y").value=y;
+    $("x").value=Math.max(-2,Math.min(2,x+dx)).toFixed(2);
+    $("y").value=Math.max(-2,Math.min(2,y+dy)).toFixed(2);
+    $("history").checked=true;
+    trail.push([x,y],[+$("x").value,+$("y").value]);if(trail.length>36)trail.splice(0,trail.length-36);
+    render();
+}
+document.querySelectorAll(".dpad button").forEach(button=>button.addEventListener("click",()=>move(+(button.dataset.dx||0),+(button.dataset.dy||0))));
+document.addEventListener("keydown",event=>{
+    if(event.ctrlKey||event.metaKey||event.altKey||["INPUT","SELECT","TEXTAREA","BUTTON"].includes(document.activeElement.tagName))return;
+    const keys={ArrowUp:[0,.15],w:[0,.15],ArrowDown:[0,-.15],s:[0,-.15],ArrowLeft:[-.15,0],a:[-.15,0],ArrowRight:[.15,0],d:[.15,0]};
+    const delta=keys[event.key]||keys[event.key.toLowerCase()];if(delta){event.preventDefault();move(...delta);}
+});
+$("view-mode").addEventListener("change",render);
+$("candidates").addEventListener("change",render);
+render();

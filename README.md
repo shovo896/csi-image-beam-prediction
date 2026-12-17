@@ -17,11 +17,11 @@ A modular PyTorch research implementation of staged fusion for 32-class mmWave b
 
 ### Browser feature explorer
 
-Move a UAV across a schematic mmWave coverage area and watch the selected beam direction change as its bearing changes. Simulate flight, inspect the ground base station's candidate beams, preview a local camera image, and explore the calculated 11-dimensional synthetic and 15-dimensional geometric input features.
+Fly a UAV through an interactive, procedurally rendered urban environment. The synchronized external beam-alignment view and simulated ground-station RGB tracking camera make the sensing-to-beam mechanism visible in real time. Use the directional controls, keyboard, coordinates, or autonomous illustrative orbit; switch to a top-down view, inspect the schematic codebook and live telemetry, and explore the 11-dimensional synthetic and 15-dimensional geometric features. Local camera images can also be previewed privately.
 
 **[Open Beam Prediction Lab ↗](https://shovo896.github.io/csi-image-beam-prediction/)** · [View demo source](docs/index.html) · [JavaScript feature implementation](docs/demo.js)
 
-The highlighted beam is selected geometrically for demonstration; it is not a trained-model prediction.
+The virtual environment, camera frame, and flight altitude are illustrative; altitude is not a model input. The highlighted beam is selected geometrically for demonstration; it is not a trained-model prediction or a measured antenna pattern.
 
 To launch it without Python or a dataset, open `docs/index.html` in a browser after cloning the repository. All computation and image preview occur locally; the explorer uses a schematic uniform 32-direction codebook and does **not** run neural inference.
 
@@ -103,7 +103,7 @@ csi-image-beam-prediction/
 ├── docs/
 │   ├── index.html         # UAV beam-alignment and feature explorer
 │   ├── demo.js            # Interactive feature calculations
-│   ├── beam_scene.js      # UAV motion and schematic beam selection
+│   ├── beam_scene.js      # Procedural urban scene, camera view and beam selection
 │   └── style.css
 ├── tests/                 # Features, demo inputs and architecture tests
 └── pyproject.toml
