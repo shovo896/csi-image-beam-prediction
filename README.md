@@ -145,9 +145,3 @@ python -m unittest discover -s tests -v
 ```
 
 The feature tests exercise construction, normalization, attribution and artificial demo inputs. The architecture test checks the embedding dimensions, frozen encoder behavior and four model outputs when PyTorch, torchvision and timm are installed.
-
-## Author and scope
-
-**Md Ahadul Haque Suvo** · [GitHub profile](https://github.com/shovo896)
-
-This repository is a simplified, code-only demonstration of the project. It is not a full reproduction archive or a released pretrained system. Original notebooks, research datasets, split manifests, experiment artifacts, numerical results and trained checkpoints are intentionally excluded.
