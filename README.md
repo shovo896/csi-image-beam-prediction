@@ -11,7 +11,7 @@ A modular PyTorch research implementation of staged fusion for 32-class mmWave b
   <img src="https://img.shields.io/badge/Scope-Code--only%20demo-59677A?style=flat-square" alt="Code-only demo">
 </p>
 
-[Demo](#demo) · [Architecture](#architecture) · [Installation](#installation) · [Training](#training) · [Repository](#repository-layout)
+**[Launch live demo ↗](https://shovo896.github.io/csi-image-beam-prediction/)** · [Demo](#demo) · [Architecture](#architecture) · [Installation](#installation) · [Training](#training) · [Repository](#repository-layout)
 
 ## Demo
 
@@ -19,7 +19,11 @@ A modular PyTorch research implementation of staged fusion for 32-class mmWave b
 
 Experiment with horizontal UAV coordinates, an optional previous sample and a local camera-image preview. Inspect the calculated 11-dimensional synthetic vector, standardized 15-dimensional geometry vector and fusion architecture.
 
-**[View the browser demo source](docs/index.html)** · **[JavaScript feature implementation](docs/demo.js)**
+**[Open Beam Prediction Lab ↗](https://shovo896.github.io/csi-image-beam-prediction/)** · [View demo source](docs/index.html) · [JavaScript feature implementation](docs/demo.js)
+
+[![Interactive Beam Prediction Lab — actual live demo preview](docs/assets/demo-preview.png)](https://shovo896.github.io/csi-image-beam-prediction/)
+
+*Live browser interface showing the artificial RGB input, computed synthetic features and staged architecture.*
 
 To launch it without Python or a dataset, open `docs/index.html` in a browser after cloning the repository. All computation and image preview occur locally; the explorer does **not** run neural inference.
 
