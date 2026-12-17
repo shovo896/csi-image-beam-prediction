@@ -44,11 +44,15 @@ function compute(x,y,previous=null){
 window.CSIImageFeatures={compute}; // public pure calculation for tests and examples
 const $=id=>document.getElementById(id);
 let group="synthetic";
+let trail=[], flightTimer=null, orbitAngle=0;
 function render(){
     const x=+$("x").value, y=+$("y").value, previous=$("history").checked?[+$("prev-x").value,+$("prev-y").value]:null;
     for(const id of ["x","y","prev-x","prev-y"]) $(id+"-val").textContent=(+$(id).value).toFixed(2);
     $("history-controls").hidden=!previous;
     const r=compute(x,y,previous);
+    const beam=window.CSIImageBeamScene.draw($("beam-scene"),x,y,previous,trail);
+    $("beam-index").textContent=beam.index===null?"—":String(beam.index).padStart(2,"0");
+    $("bearing").textContent=beam.bearing===null?"—":(beam.bearing*180/Math.PI).toFixed(1)+"°";
     $("range").textContent=r.raw.r.toFixed(3);
     $("displacement").textContent=r.raw.displacement.toFixed(3);
     $("heading").textContent=r.raw.heading.toFixed(3);
@@ -101,11 +105,34 @@ $("upload").addEventListener("change",()=>{
     };
     image.onerror=()=>{if(ticket===imageRevision)$("image-caption").textContent="Unable to read image";URL.revokeObjectURL(url);};image.src=url;
 });
-for(const id of ["x","y","prev-x","prev-y","history"])$(id).addEventListener("input",render);
+function stopFlight(){
+    if(flightTimer!==null)clearInterval(flightTimer);
+    flightTimer=null;$("play").setAttribute("aria-pressed","false");$("play").textContent="▶ Simulate flight";
+}
+function toggleFlight(){
+    if(flightTimer!==null){stopFlight();return;}
+    orbitAngle=Math.atan2(+$("y").value,+$("x").value);
+    trail=[[+$("x").value,+$("y").value]];
+    $("play").setAttribute("aria-pressed","true");$("play").textContent="⏸ Pause flight";
+    flightTimer=setInterval(()=>{
+        orbitAngle+=.044;
+        const x=(1.65*Math.cos(orbitAngle)).toFixed(2), y=(1.45*Math.sin(orbitAngle)).toFixed(2);
+        $("prev-x").value=$("x").value;$("prev-y").value=$("y").value;
+        $("x").value=x;$("y").value=y;
+        $("history").checked=true;
+        trail.push([+$("x").value,+$("y").value]);if(trail.length>36)trail.shift();
+        render();
+    },100);
+}
+$("play").addEventListener("click",toggleFlight);
+for(const id of ["x","y","prev-x","prev-y","history"])$(id).addEventListener("input",()=>{
+    stopFlight();trail=[];render();
+});
 $("radio-tab").addEventListener("click",()=>select("synthetic"));
 $("geo-tab").addEventListener("click",()=>select("geometry"));
 $("reset").addEventListener("click",()=>{
-    for(const [id,val] of [["x",.75],["y",.4],["prev-x",.55],["prev-y",.25]])$(id).value=val;
+    stopFlight();trail=[];
+    for(const [id,val] of [["x",1.4],["y",1.0],["prev-x",1.0],["prev-y",.8]])$(id).value=val;
     $("history").checked=false;$("upload").value="";imageRevision++;drawSample();select("synthetic");
 });
 drawSample();render();

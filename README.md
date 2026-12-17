@@ -17,15 +17,15 @@ A modular PyTorch research implementation of staged fusion for 32-class mmWave b
 
 ### Browser feature explorer
 
-Experiment with horizontal UAV coordinates, an optional previous sample and a local camera-image preview. Inspect the calculated 11-dimensional synthetic vector, standardized 15-dimensional geometry vector and fusion architecture.
+Move a UAV across a schematic mmWave coverage area and watch the selected beam direction change as its bearing changes. Simulate flight, inspect the ground base station's candidate beams, preview a local camera image, and explore the calculated 11-dimensional synthetic and 15-dimensional geometric input features.
 
 **[Open Beam Prediction Lab ↗](https://shovo896.github.io/csi-image-beam-prediction/)** · [View demo source](docs/index.html) · [JavaScript feature implementation](docs/demo.js)
 
-[![Interactive Beam Prediction Lab — actual live demo preview](docs/assets/demo-preview.png)](https://shovo896.github.io/csi-image-beam-prediction/)
+[![Interactive UAV beam-selection mechanism — actual live demo preview](docs/assets/demo-preview.png)](https://shovo896.github.io/csi-image-beam-prediction/)
 
-*Live browser interface showing the artificial RGB input, computed synthetic features and staged architecture.*
+*Live browser interface illustrating UAV movement, candidate beams, and base-station beam alignment. The highlighted beam is selected geometrically for demonstration; it is not a trained-model prediction.*
 
-To launch it without Python or a dataset, open `docs/index.html` in a browser after cloning the repository. All computation and image preview occur locally; the explorer does **not** run neural inference.
+To launch it without Python or a dataset, open `docs/index.html` in a browser after cloning the repository. All computation and image preview occur locally; the explorer uses a schematic uniform 32-direction codebook and does **not** run neural inference.
 
 ### Interactive model demo
 
@@ -103,8 +103,9 @@ csi-image-beam-prediction/
 ├── examples/
 │   └── streamlit_app.py   # Interactive model forward-pass demo
 ├── docs/
-│   ├── index.html         # Browser feature and architecture explorer
+│   ├── index.html         # UAV beam-alignment and feature explorer
 │   ├── demo.js            # Interactive feature calculations
+│   ├── beam_scene.js      # UAV motion and schematic beam selection
 │   └── style.css
 ├── tests/                 # Features, demo inputs and architecture tests
 └── pyproject.toml
