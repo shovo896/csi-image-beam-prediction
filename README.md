@@ -21,9 +21,7 @@ Move a UAV across a schematic mmWave coverage area and watch the selected beam d
 
 **[Open Beam Prediction Lab ↗](https://shovo896.github.io/csi-image-beam-prediction/)** · [View demo source](docs/index.html) · [JavaScript feature implementation](docs/demo.js)
 
-[![Interactive UAV beam-selection mechanism — actual live demo preview](docs/assets/demo-preview.png)](https://shovo896.github.io/csi-image-beam-prediction/)
-
-*Live browser interface illustrating UAV movement, candidate beams, and base-station beam alignment. The highlighted beam is selected geometrically for demonstration; it is not a trained-model prediction.*
+The highlighted beam is selected geometrically for demonstration; it is not a trained-model prediction.
 
 To launch it without Python or a dataset, open `docs/index.html` in a browser after cloning the repository. All computation and image preview occur locally; the explorer uses a schematic uniform 32-direction codebook and does **not** run neural inference.
 
