@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSI-Image · Beam Prediction Lab</title>
+<meta name="description" content="Interactive feature and architecture explorer for a multimodal UAV beam-prediction research demo.">
+<link rel="stylesheet" href="style.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./"><span class="mark">⌁</span><span>CSI-Image<span class="brand-sub">RESEARCH DEMO</span></span></a>
+  <a class="repo" href="https://github.com/shovo896/csi-image-beam-prediction">View source ↗</a>
+</header>
+<main>
+  <section class="intro">
+    <div><p class="eyebrow">MULTIMODAL UAV COMMUNICATIONS</p><h1>Beam prediction lab</h1><p class="subtitle">Explore how camera imagery and planar position become the inputs to a staged 32-beam classifier.</p></div>
+    <span class="status"><i></i> Feature explorer · offline</span>
+  </section>
+  <p class="notice"><strong>Demonstration scope:</strong> features are computed from your inputs using artificial calibration statistics. This browser view does not run trained neural networks or recommend operational beams.</p>
+  <div class="workbench">
+    <section class="panel controls">
+      <h2>Input parameters</h2>
+      <div class="image-box">
+        <canvas id="image" width="256" height="256" aria-label="RGB input preview"></canvas>
+        <div class="image-caption" id="image-caption">Artificial RGB sample</div>
+      </div>
+      <label class="upload">Choose camera image<input type="file" id="upload" accept="image/png,image/jpeg,image/webp"></label>
+      <div class="slider-group">
+        <label for="x">Horizontal x <output id="x-val"></output></label><input id="x" type="range" min="-2" max="2" value=".75" step=".05">
+        <label for="y">Horizontal y <output id="y-val"></output></label><input id="y" type="range" min="-2" max="2" value=".4" step=".05">
+      </div>
+      <label class="toggle"><input id="history" type="checkbox"> Include previous sample</label>
+      <div id="history-controls" hidden>
+        <label for="prev-x">Previous x <output id="prev-x-val"></output></label><input id="prev-x" type="range" min="-2" max="2" value=".55" step=".05">
+        <label for="prev-y">Previous y <output id="prev-y-val"></output></label><input id="prev-y" type="range" min="-2" max="2" value=".25" step=".05">
+      </div>
+      <button id="reset" type="button">Reset inputs</button>
+    </section>
+    <section class="panel live">
+      <div class="section-head"><h2>Feature representation</h2><span class="live-tag">Updates as you move</span></div>
+      <div class="metrics">
+        <div><span>Horizontal range</span><strong id="range">—</strong><small>coordinate units</small></div>
+        <div><span>Displacement</span><strong id="displacement">—</strong><small>not velocity</small></div>
+        <div><span>Heading</span><strong id="heading">—</strong><small>radians</small></div>
+      </div>
+      <div class="feature-heading">
+        <div role="tablist" aria-label="Feature group"><button id="radio-tab" role="tab" aria-selected="true" aria-controls="features" class="active">Synthetic <span>11</span></button><button id="geo-tab" role="tab" aria-selected="false" aria-controls="features">Geometry <span>15</span></button></div>
+        <span id="scale-label">Min-max scaled · [0, 1]</span>
+      </div>
+      <div id="features" role="tabpanel" aria-labelledby="radio-tab"></div>
+      <p class="caption">Calibration uses 20 deterministic artificial samples. No dataset, ground-truth labels, or trained checkpoints are included.</p>
+    </section>
+  </div>
+  <section class="panel architecture">
+    <div class="section-head"><h2>Model architecture</h2><a href="https://github.com/shovo896/csi-image-beam-prediction/blob/main/src/beam_prediction/models.py">Python implementation ↗</a></div>
+    <div class="architecture-grid">
+      <div class="layers"><div class="node blue"><small>CAMERA</small><b>RGB frame</b><span>3 × 224 × 224</span></div><div class="arrow">↓</div><div class="node blue"><b>EfficientNet-B3</b><span>1,536 features</span></div></div>
+      <div class="layers"><div class="node teal"><small>POSITION</small><b>Synthetic proxy</b><span>11 features</span></div><div class="arrow">↓</div><div class="node teal"><b>Synthetic MLP</b><span>256 features</span></div></div>
+      <div class="layers"><div class="node violet"><small>GEOMETRY</small><b>Planar geometry</b><span>15 features</span></div><div class="arrow">↓</div><div class="node violet"><b>Geometry MLP</b><span>128 → 96</span></div></div>
+    </div>
+    <div class="fusion-grid"><div class="node fusion"><small>STAGE 3</small><b>Image + synthetic</b><span>1,792 → 512 → 256</span></div><div class="arrow sideways">→</div><div class="node fusion"><small>STAGE 4</small><b>Geometry-guided fusion</b><span>352 → 768 → 384 → 32</span></div><div class="arrow sideways">→</div><div class="node output"><small>OUTPUT</small><b>32 beam logits</b><span>Top-k ranking</span></div></div>
+    <div class="run"><div><strong>Run the actual neural architecture locally</strong><p>The Python app displays explicitly untrained forward-pass scores.</p></div><a class="cta" href="https://github.com/shovo896/csi-image-beam-prediction#interactive-model-demo">Launch instructions ↗</a></div>
+  </section>
+  <footer>CSI-Image · Md Ahadul Haque Suvo <span>Code-only research demonstration</span></footer>
+</main>
+</body>
+</html>
